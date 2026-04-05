@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login Page</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* (Keep your exact same CSS from the previous step here) */
+:root { --bg-1: #050505; --bg-2: #121212; --bg-3: #1a1a1a; --card-bg: rgba(15, 15, 15, 0.85); --border: rgba(255, 255, 255, 0.08); --border-focus: rgba(255, 255, 255, 0.3); --text-main: #FFFFFF; --text-dim: #999999; --text-faint: #666666; --fbody: 'DM Sans', sans-serif; --fmono: 'JetBrains Mono', monospace; }
+*{margin:0;padding:0;box-sizing:border-box} html,body{height:100%;overflow:hidden}
+body { color: var(--text-main); font-family: var(--fbody); display: flex; align-items: center; justify-content: center; background: linear-gradient(-45deg, #000000, #0f0f0f, #1a1a1a, #050505); background-size: 400% 400%; animation: gradientBG 15s ease infinite; }
+@keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.card { background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 12px; padding: 40px 32px; width: 360px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); position: relative; z-index: 10; animation: fadeup .5s ease both; }
+@keyframes fadeup { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.logo { text-align: center; margin-bottom: 20px; } .logo-name { font-weight: 600; font-size: 24px; letter-spacing: 4px; text-transform: uppercase; }
+.clabel { font-family: var(--fmono); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; margin-top: 15px; }
+.tinput, .psel { width: 100%; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; color: var(--text-main); font-family: var(--fbody); font-size: 14px; outline: none; transition: all .2s; }
+.tinput:focus, .psel:focus { border-color: var(--border-focus); background: rgba(255, 255, 255, 0.05); } .tinput::placeholder { color: var(--text-faint); } .psel option { background: var(--bg-2); color: var(--text-main); }
+.btn-group { display: flex; flex-direction: column; gap: 12px; margin-top: 25px; }
+.btn { width: 100%; padding: 12px; border-radius: 8px; border: none; cursor: pointer; font-family: var(--fmono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; transition: all .2s; }
+.btn-c { background: var(--text-main); color: #000; font-weight: 600; } .btn-c:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255,255,255,0.15); }
+.btn-s { background: transparent; color: var(--text-dim); border: 1px solid var(--border); } .btn-s:hover { border-color: var(--border-focus); color: var(--text-main); }
+.forgot-pass { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 12px; margin-top: 20px; width: 100%; text-align: center; transition: color .2s; } .forgot-pass:hover { color: var(--text-main); }
+.error-msg { color: #ff4757; font-family: var(--fmono); font-size: 10px; text-align: center; margin-top: 15px; min-height: 15px; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo"><div class="logo-name">Login Page</div></div>
+
+    <div class="clabel">Operator ID</div>
+    <input type="text" id="user" class="tinput" placeholder="Enter ID">
+
+    <div class="clabel">Email Address</div>
+    <input type="email" id="email" class="tinput" placeholder="Required for signup/reset">
+
+    <div class="clabel">Password</div>
+    <input type="password" id="pass" class="tinput" placeholder="Enter password">
+
+    <div class="clabel">Gender</div>
+    <select id="gender" class="psel">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+
+    <div class="btn-group">
+      <button class="btn btn-c" onclick="login()">Login</button>
+      <button class="btn btn-s" onclick="register()">Create Account</button>
+    </div>
+
+    <button class="forgot-pass" onclick="forgotPassword()">Forgot Password?</button>
+
+    <div id="errMsg" class="error-msg"></div>
+  </div>
+
+  <script>
+    const errMsg = document.getElementById('errMsg');
+
+    async function login() {
+      errMsg.style.color = "var(--text-dim)"; errMsg.innerText = "Authenticating...";
+      const res = await fetch('/api/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: document.getElementById('user').value, password: document.getElementById('pass').value })
+      });
+      const data = await res.json();
+      if (data.redirect) { window.location.href = data.redirect; } 
+      else { errMsg.style.color = "#ff4757"; errMsg.innerText = data.error; }
+    }
+
+    async function register() {
+      errMsg.style.color = "var(--text-dim)"; errMsg.innerText = "Creating account...";
+      const res = await fetch('/api/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('user').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('pass').value,
+          gender: document.getElementById('gender').value
+        })
+      });
+      const data = await res.json();
+      errMsg.style.color = data.success ? "var(--text-main)" : "#ff4757";
+      errMsg.innerText = data.success ? "Verification email sent. Please check your inbox." : data.error;
+    }
+
+    async function forgotPassword() {
+      const email = document.getElementById('email').value;
+      if(!email) {
+        errMsg.style.color = "#ff4757"; errMsg.innerText = "Please enter your email address first."; return;
+      }
+      errMsg.style.color = "var(--text-dim)"; errMsg.innerText = "Sending reset link...";
+      const res = await fetch('/api/forgot-password', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      errMsg.style.color = "var(--text-main)"; errMsg.innerText = data.message || data.error;
+    }
+  </script>
+</body>
+</html>

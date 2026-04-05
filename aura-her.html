@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA — Her Personal AI OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Nunito:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #0E0910;
+  --s1:    #160D17;
+  --s2:    #1E1321;
+  --s3:    #271A2B;
+  --s4:    #321F38;
+  --rose:  #E8907C;
+  --rose-a:rgba(232,144,124,0.12);
+  --rose-b:rgba(232,144,124,0.22);
+  --blush: #C9879A;
+  --blush-a:rgba(201,135,154,0.12);
+  --gold:  #C9A882;
+  --gold-a:rgba(201,168,130,0.13);
+  --lav:   #B09ABF;
+  --sage:  #7FA89A;
+  --sage-a:rgba(127,168,154,0.14);
+  --cream: #F2E2DA;
+  --txt:   #ECD9D3;
+  --dim:   #9A7D88;
+  --faint: #5A4050;
+  --brd:   rgba(232,144,124,0.09);
+  --brd-h: rgba(232,144,124,0.24);
+  --fdis:  'Cormorant Garamond', serif;
+  --fser:  'DM Serif Display', serif;
+  --fbod:  'Nunito', sans-serif;
+  --fmon:  'DM Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:var(--fbod);
+  cursor:default;
+}
+
+/* Warm petal texture overlay */
+body::before{
+  content:'';
+  position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 10%, rgba(201,135,154,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 10% 90%, rgba(176,154,191,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(201,168,130,0.02) 0%, transparent 60%);
+}
+
+/* Grain */
+body::after{
+  content:'';
+  position:fixed;inset:0;pointer-events:none;z-index:9997;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity:.5;
+}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:2px}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;height:58px;
+  background:var(--s1);
+  border-bottom:1px solid var(--brd);
+  flex-shrink:0;
+  position:relative;
+}
+/* Top accent line */
+header::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--rose),var(--blush),var(--gold),transparent);
+  opacity:.45;
+}
+
+.logo{display:flex;align-items:baseline;gap:12px}
+.logo-name{
+  font-family:var(--fdis);font-size:34px;font-style:italic;font-weight:300;
+  letter-spacing:6px;
+  background:linear-gradient(135deg,var(--rose) 0%,var(--gold) 60%,var(--blush) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.logo-tag{
+  font-family:var(--fmon);font-size:9px;letter-spacing:2.5px;
+  color:var(--faint);text-transform:uppercase;
+}
+
+.hcenter{display:flex;align-items:center;gap:18px}
+.pill{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 13px;border-radius:20px;
+  background:var(--s2);border:1px solid var(--brd);
+  font-family:var(--fmon);font-size:9.5px;color:var(--dim);
+}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--sage);box-shadow:0 0 8px var(--sage);
+  animation:glow 2.5s infinite ease-in-out;
+}
+@keyframes glow{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+
+.clock{
+  font-family:var(--fdis);font-size:24px;font-weight:300;
+  letter-spacing:3px;color:var(--cream);
+}
+.date-lbl{font-family:var(--fmon);font-size:9px;color:var(--faint);letter-spacing:.5px}
+
+/* ── LAYOUT ── */
+.layout{
+  display:grid;
+  grid-template-columns:268px 1fr 286px;
+  height:calc(100vh - 58px);
+}
+.col{overflow-y:auto;border-right:1px solid var(--brd);padding:20px 18px}
+.col:last-child{border-right:none}
+.col-main{padding:24px 28px}
+
+/* ── SECTION TITLES ── */
+.sec{
+  font-family:var(--fmon);font-size:8.5px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--rose);
+  display:flex;align-items:center;gap:9px;margin-bottom:14px;
+}
+.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--brd),transparent)}
+
+/* ── CARDS ── */
+.card{
+  background:var(--s2);
+  border:1px solid var(--brd);
+  border-radius:12px;padding:15px;margin-bottom:14px;
+  transition:border-color .25s,box-shadow .25s;
+  animation:rise .4s ease both;
+}
+.card:hover{border-color:var(--brd-h);box-shadow:0 0 18px rgba(232,144,124,0.05)}
+.card:nth-child(1){animation-delay:.04s}
+.card:nth-child(2){animation-delay:.09s}
+.card:nth-child(3){animation-delay:.14s}
+.card:nth-child(4){animation-delay:.19s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.clabel{
+  font-family:var(--fmon);font-size:8px;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--faint);margin-bottom:10px;
+}
+
+/* ── GOALS ── */
+.goal-row{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:12.5px;
+}
+.goal-row:last-of-type{border-bottom:none}
+.gbullet{color:var(--blush);flex-shrink:0;font-size:13px;padding-top:1px}
+.gtext{flex:1;color:var(--dim);line-height:1.5}
+.gremove{
+  background:none;border:none;color:var(--faint);
+  cursor:pointer;font-size:14px;padding:0;line-height:1;transition:color .15s;
+}
+.gremove:hover{color:var(--rose)}
+
+.soft-input{
+  width:100%;background:var(--s3);border:1px solid var(--brd);
+  border-radius:8px;padding:8px 11px;
+  color:var(--txt);font-family:var(--fbod);font-size:12.5px;
+  outline:none;transition:border-color .2s,box-shadow .2s;margin-top:9px;
+}
+.soft-input:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,144,124,0.08)}
+.soft-input::placeholder{color:var(--faint)}
+
+/* ── MOOD/ENERGY ── */
+.mood-row{display:flex;gap:6px;margin-top:8px}
+.mbox{
+  flex:1;padding:8px 4px;border-radius:8px;
+  background:var(--s3);border:1px solid var(--brd);
+  cursor:pointer;text-align:center;
+  font-family:var(--fmon);font-size:9px;color:var(--faint);
+  transition:all .15s;line-height:1.6;
+}
+.mbox .mico{font-size:16px;display:block;margin-bottom:2px}
+.mbox.on-1{background:rgba(232,144,124,.2);border-color:var(--rose);color:var(--rose)}
+.mbox.on-2{background:rgba(201,168,130,.15);border-color:var(--gold);color:var(--gold)}
+.mbox.on-3{background:rgba(127,168,154,.18);border-color:var(--sage);color:var(--sage)}
+.mbox.on-4{background:rgba(176,154,191,.2);border-color:var(--lav);color:var(--lav)}
+.mbox.on-5{background:rgba(232,144,124,.28);border-color:var(--rose);color:var(--rose);box-shadow:0 0 12px rgba(232,144,124,.18)}
+.elabel{font-family:var(--fmon);font-size:10px;color:var(--faint);margin-top:8px;text-align:center}
+
+/* ── HABITS ── */
+.hrow{
+  display:flex;align-items:center;justify-content:space-between;padding:6px 0;
+}
+.hname{font-size:12.5px;color:var(--dim)}
+.hcheck{
+  width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--brd);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;transition:all .2s;
+}
+.hcheck.on{background:var(--blush-a);border-color:var(--blush);color:var(--blush)}
+
+/* ── MAIN: PLAN ── */
+.plan-top{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;
+}
+.plan-title{
+  font-family:var(--fser);font-size:26px;font-style:italic;color:var(--cream);
+}
+.plan-title em{
+  font-style:normal;
+  background:linear-gradient(135deg,var(--rose),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.btn{
+  padding:8px 18px;border-radius:20px;border:none;
+  cursor:pointer;font-family:var(--fmon);font-size:9.5px;
+  letter-spacing:1.5px;text-transform:uppercase;transition:all .2s;
+}
+.btn-rose{
+  background:linear-gradient(135deg,var(--rose),var(--blush));
+  color:#1A0810;font-weight:600;
+}
+.btn-rose:hover{box-shadow:0 4px 20px rgba(232,144,124,.3);transform:translateY(-1px)}
+.btn-rose:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-out{background:transparent;color:var(--dim);border:1px solid var(--brd)}
+.btn-out:hover{border-color:var(--brd-h);color:var(--txt)}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),#B8935A);
+  color:#1A0D00;font-weight:600;
+}
+.btn-gold:hover{box-shadow:0 4px 20px rgba(201,168,130,.3);transform:translateY(-1px)}
+.btn-gold:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+.plan-box{
+  background:var(--s2);border:1px solid var(--brd);
+  border-radius:12px;padding:20px;
+  min-height:175px;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+/* Decorative corner flourish */
+.plan-box::after{
+  content:'✦';
+  position:absolute;bottom:12px;right:14px;
+  font-size:10px;color:var(--brd);pointer-events:none;
+}
+
+.plan-empty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:155px;gap:10px;
+  color:var(--faint);text-align:center;
+}
+.plan-empty .ico{font-size:28px;margin-bottom:4px;display:block}
+.plan-empty p{font-family:var(--fmon);font-size:9.5px;letter-spacing:1px}
+
+.plan-loading{
+  display:flex;align-items:center;justify-content:center;
+  height:155px;gap:12px;
+}
+.petal-spin{
+  width:20px;height:20px;border-radius:50%;
+  border:1.5px solid var(--s4);
+  border-top-color:var(--rose);
+  animation:spin .9s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-txt{font-family:var(--fmon);font-size:10.5px;color:var(--rose);letter-spacing:1px}
+
+/* Plan content */
+.pc p{font-size:13px;color:var(--dim);line-height:1.7;margin-bottom:8px}
+.pc h3{
+  font-family:var(--fmon);font-size:9px;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--rose);margin:16px 0 8px;
+}
+.pc h3:first-child{margin-top:0}
+.tblock{
+  display:flex;gap:14px;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);align-items:flex-start;
+}
+.tblock:last-child{border-bottom:none}
+.tlbl{
+  font-family:var(--fmon);font-size:10px;color:var(--gold);
+  flex-shrink:0;width:72px;
+}
+.tact{font-size:12.5px;color:var(--dim);line-height:1.55}
+.pc ul{list-style:none}
+.pc li{
+  font-size:12.5px;color:var(--dim);padding:3px 0;
+  display:flex;align-items:flex-start;gap:8px;line-height:1.5;
+}
+.pc li::before{content:'✦';color:var(--rose);font-size:8px;flex-shrink:0;padding-top:3px}
+.key-focus{
+  margin-top:14px;padding:11px 14px;
+  background:var(--rose-a);
+  border-left:2px solid var(--rose);
+  border-radius:0 8px 8px 0;
+}
+.kf-label{
+  font-family:var(--fmon);font-size:8.5px;letter-spacing:2px;
+  color:var(--rose);text-transform:uppercase;margin-bottom:4px;
+}
+.kf-text{font-size:12.5px;color:var(--txt);line-height:1.5}
+
+/* ── DIVIDER ── */
+.divider{
+  height:1px;margin:20px 0;
+  background:linear-gradient(90deg,transparent,var(--brd),transparent);
+}
+
+/* ── TASKS ── */
+.task-row{display:flex;gap:7px;margin-bottom:13px}
+.tinput{
+  flex:1;background:var(--s2);border:1px solid var(--brd);
+  border-radius:20px;padding:9px 14px;
+  color:var(--txt);font-family:var(--fbod);font-size:12.5px;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.tinput:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,144,124,.08)}
+.tinput::placeholder{color:var(--faint)}
+.psel{
+  background:var(--s2);border:1px solid var(--brd);border-radius:20px;
+  padding:9px 10px;color:var(--dim);
+  font-family:var(--fmon);font-size:9.5px;outline:none;cursor:pointer;
+}
+.tlist{display:flex;flex-direction:column;gap:6px}
+.titem{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 13px;
+  background:var(--s2);border:1px solid var(--brd);
+  border-radius:10px;transition:all .15s;
+}
+.titem:hover{border-color:var(--brd-h)}
+.titem.done{opacity:.35}
+.tchk{
+  width:18px;height:18px;border-radius:50%;
+  border:1px solid var(--brd);
+  cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;transition:all .2s;
+}
+.tchk.on{background:var(--blush-a);border-color:var(--blush);color:var(--blush)}
+.tname{flex:1;font-size:12.5px;cursor:pointer}
+.titem.done .tname{text-decoration:line-through}
+.pbadge{
+  font-family:var(--fmon);font-size:8px;letter-spacing:1px;
+  padding:2px 7px;border-radius:10px;text-transform:uppercase;flex-shrink:0;
+}
+.ph{background:rgba(232,144,124,.15);color:var(--rose);border:1px solid rgba(232,144,124,.25)}
+.pm{background:rgba(201,168,130,.15);color:var(--gold);border:1px solid rgba(201,168,130,.25)}
+.pl{background:rgba(90,64,80,.2);color:var(--faint);border:1px solid rgba(90,64,80,.35)}
+.tdel{
+  width:18px;height:18px;border:none;background:none;
+  color:var(--faint);cursor:pointer;font-size:13px;
+  opacity:0;transition:opacity .15s,color .15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.titem:hover .tdel{opacity:1}
+.tdel:hover{color:var(--rose)}
+
+/* ── RIGHT: STATS ── */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.sbox{
+  background:var(--s2);border:1px solid var(--brd);
+  border-radius:10px;padding:12px;text-align:center;
+}
+.sval{
+  font-family:var(--fdis);font-size:28px;font-weight:300;
+  color:var(--rose);letter-spacing:1px;
+}
+.slbl{
+  font-family:var(--fmon);font-size:8px;letter-spacing:2px;
+  color:var(--faint);text-transform:uppercase;margin-top:2px;
+}
+
+/* ── MEMORY ── */
+.mrow{
+  display:flex;gap:9px;padding:6px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;
+}
+.mrow:last-child{border-bottom:none}
+.mkey{
+  color:var(--gold);font-family:var(--fmon);font-size:9px;
+  flex-shrink:0;padding-top:1px;letter-spacing:.5px;
+}
+.mval{color:var(--dim);line-height:1.45}
+
+/* ── REFLECTION ── */
+.rbox{
+  background:var(--s2);border:1px solid rgba(201,135,154,.2);
+  border-radius:10px;padding:13px;
+  font-size:12.5px;line-height:1.7;color:var(--dim);
+  margin-top:11px;display:none;
+}
+/* Affirmation strip */
+.affirm{
+  background:var(--rose-a);border:1px solid var(--brd-h);
+  border-radius:10px;padding:10px 13px;margin-bottom:14px;
+  font-family:var(--fdis);font-size:15px;font-style:italic;
+  color:var(--rose);text-align:center;letter-spacing:.5px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span class="logo-name">AURA</span>
+    <span class="logo-tag">Her Personal AI OS &middot; v1.0</span>
+  </div>
+  <div class="hcenter">
+    <div class="pill"><div class="dot"></div>SYSTEM ACTIVE</div>
+    <div style="text-align:center">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date-lbl" id="date">Loading...</div>
+    </div>
+  </div>
+  <div class="pill" style="cursor:pointer" onclick="logout()">&#10022; LOGOUT</div>
+</header>
+
+<div class="layout">
+
+<!-- ══ LEFT ══ -->
+<div class="col">
+  <div class="sec">My Vision</div>
+
+  <div class="affirm" id="affirm">You are capable of everything you want.</div>
+
+  <div class="card">
+    <div class="clabel">Goals I'm Working Toward</div>
+    <div id="goalList"></div>
+    <input class="soft-input" id="goalInp" placeholder="Add a goal... (Enter)" onkeydown="addGoal(event)">
+  </div>
+
+  <div class="card">
+    <div class="clabel">How Are You Feeling Today?</div>
+    <div class="mood-row" id="moodRow">
+      <div class="mbox" onclick="setMood(1)"><span class="mico">&#128546;</span>rough</div>
+      <div class="mbox" onclick="setMood(2)"><span class="mico">&#128528;</span>meh</div>
+      <div class="mbox" onclick="setMood(3)"><span class="mico">&#128522;</span>okay</div>
+      <div class="mbox" onclick="setMood(4)"><span class="mico">&#128150;</span>good</div>
+      <div class="mbox" onclick="setMood(5)"><span class="mico">&#10024;</span>glowing</div>
+    </div>
+    <div class="elabel" id="moodLabel">Tap to check in &rarr;</div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">Daily Rituals</div>
+    <div id="habits"></div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="col col-main">
+  <div class="plan-top">
+    <div>
+      <div class="sec" style="margin-bottom:5px">AI Planning</div>
+      <div class="plan-title">Your <em>Day Plan</em></div>
+    </div>
+    <button class="btn btn-rose" id="genBtn" onclick="genPlan()">&#10022; Generate My Plan</button>
+  </div>
+
+  <div class="plan-box" id="planBox">
+    <div class="plan-empty">
+      <span class="ico">&#127775;</span>
+      <p>Add your goals &amp; intentions, then generate your plan</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec">My To-Do List</div>
+
+  <div class="task-row">
+    <input class="tinput" id="taskInp" placeholder="What do you want to get done? (Enter)" onkeydown="if(event.key==='Enter')addTask()">
+    <select class="psel" id="prio">
+      <option value="h">URGENT</option>
+      <option value="m" selected>IMPORTANT</option>
+      <option value="l">SOMEDAY</option>
+    </select>
+    <button class="btn btn-out" onclick="addTask()">Add</button>
+  </div>
+
+  <div class="tlist" id="tlist"></div>
+</div>
+
+<!-- ══ RIGHT ══ -->
+<div class="col">
+  <div class="sec">Today at a Glance</div>
+  <div class="sgrid">
+    <div class="sbox"><div class="sval" id="sDone">0</div><div class="slbl">Done</div></div>
+    <div class="sbox"><div class="sval" id="sPend">0</div><div class="slbl">Left</div></div>
+    <div class="sbox"><div class="sval" id="sStrk">0</div><div class="slbl">Streak</div></div>
+    <div class="sbox"><div class="sval" id="sHab">0</div><div class="slbl">Rituals</div></div>
+  </div>
+
+  <div class="sec">Memory Core</div>
+  <div class="card">
+    <div class="clabel">Things I Know About You</div>
+    <div class="mrow"><div class="mkey">PEAK_TIME</div><div class="mval">Morning (8–11 AM)</div></div>
+    <div class="mrow"><div class="mkey">FOCUS_STYLE</div><div class="mval">Music + aesthetic workspace</div></div>
+    <div class="mrow"><div class="mkey">RECHARGE</div><div class="mval">Solo walks, journaling</div></div>
+    <div class="mrow"><div class="mkey">MOTIVATION</div><div class="mval">Visual progress &amp; routines</div></div>
+    <div class="mrow"><div class="mkey">DREAMS</div><div class="mval">Build something meaningful</div></div>
+    <div class="mrow"><div class="mkey">LOVE_LANG</div><div class="mval">Words of affirmation</div></div>
+  </div>
+
+  <div class="sec">AURA Coach</div>
+  <div class="card">
+    <div class="clabel">End-of-Day Check-In</div>
+    <p style="font-size:12px;color:var(--faint);line-height:1.6;margin-bottom:12px">
+      How did today feel? Get your personalized reflection &mdash; honest, warm, and forward-looking.
+    </p>
+    <button class="btn btn-gold" style="width:100%" id="refBtn" onclick="genReflect()">&#127769; Reflect &amp; Recharge</button>
+    <div class="rbox" id="rbox"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const AFFIRMS=[
+  'You are capable of everything you want.',
+  'Every small step is still forward.',
+  'You don\'t need to earn your rest.',
+  'Progress, not perfection.',
+  'You are building something beautiful.',
+  'Trust the process. Trust yourself.',
+  'One day at a time, one win at a time.',
+];
+
+const S={
+  goals:load('au_g',['Build my personal brand','Launch my creative project','Practice daily self-care']),
+  tasks:load('au_t',[]),
+  mood:load('au_m',0),
+  habits:load('au_h',[
+    {n:'Morning skincare ritual',d:false},
+    {n:'Move my body (30 min)',d:false},
+    {n:'Journal 10 minutes',d:false},
+    {n:'Drink 2L of water',d:false},
+    {n:'Gratitude (3 things)',d:false},
+  ]),
+  streak:load('au_s',0),
+};
+
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function save(){
+  try{
+    localStorage.setItem('au_g',JSON.stringify(S.goals));
+    localStorage.setItem('au_t',JSON.stringify(S.tasks));
+    localStorage.setItem('au_m',JSON.stringify(S.mood));
+    localStorage.setItem('au_h',JSON.stringify(S.habits));
+    localStorage.setItem('au_s',JSON.stringify(S.streak));
+  }catch(e){}
+}
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  window.location.href = '/';
+}
+
+// ── CLOCK ──
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    [n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+  document.getElementById('date').textContent=
+    `${DAYS[n.getDay()]} \u00b7 ${n.getDate()} ${MONS[n.getMonth()]} ${n.getFullYear()}`;
+}
+setInterval(tick,1000);tick();
+
+// Rotating affirmation
+document.getElementById('affirm').textContent=AFFIRMS[new Date().getDay()%AFFIRMS.length];
+
+// ── GOALS ──
+function renderGoals(){
+  document.getElementById('goalList').innerHTML=S.goals.map((g,i)=>`
+    <div class="goal-row">
+      <span class="gbullet">&#10022;</span>
+      <span class="gtext">${esc(g)}</span>
+      <button class="gremove" onclick="rmGoal(${i})">&#215;</button>
+    </div>`).join('');
+}
+function addGoal(e){
+  if(e.key!=='Enter')return;
+  const v=e.target.value.trim();if(!v)return;
+  S.goals.push(v);e.target.value='';save();renderGoals();
+}
+function rmGoal(i){S.goals.splice(i,1);save();renderGoals();}
+
+// ── MOOD ──
+const MLABELS=['','Sending you love &#10084;','You\'re doing okay.','You\'ve got this &#128150;','You\'re radiating &#10024;','Absolutely GLOWING &#127775;'];
+function setMood(n){S.mood=n;save();renderMood();}
+function renderMood(){
+  document.querySelectorAll('.mbox').forEach((b,i)=>{
+    b.className='mbox';if(i+1===S.mood)b.classList.add('on-'+(i+1));
+  });
+  document.getElementById('moodLabel').innerHTML=S.mood?MLABELS[S.mood]:'Tap to check in \u2192';
+}
+
+// ── HABITS ──
+function renderHabits(){
+  document.getElementById('habits').innerHTML=S.habits.map((h,i)=>`
+    <div class="hrow">
+      <span class="hname">${esc(h.n)}</span>
+      <div class="hcheck ${h.d?'on':''}" onclick="togHabit(${i})">${h.d?'&#10003;':''}</div>
+    </div>`).join('');
+  updateStats();
+}
+function togHabit(i){S.habits[i].d=!S.habits[i].d;save();renderHabits();}
+
+// ── TASKS ──
+const PMAP={h:['urgent','ph'],m:['important','pm'],l:['someday','pl']};
+function renderTasks(){
+  const el=document.getElementById('tlist');
+  if(!S.tasks.length){
+    el.innerHTML=`<div style="text-align:center;color:var(--faint);font-family:var(--fmon);font-size:9.5px;padding:20px;letter-spacing:1px">Your list is empty &mdash; add something wonderful</div>`;
+  }else{
+    el.innerHTML=S.tasks.map((t,i)=>{
+      const[lbl,cls]=PMAP[t.p]||PMAP.m;
+      return`<div class="titem ${t.d?'done':''}">
+        <div class="tchk ${t.d?'on':''}" onclick="togTask(${i})">${t.d?'&#10003;':''}</div>
+        <span class="tname" onclick="togTask(${i})">${esc(t.n)}</span>
+        <span class="pbadge ${cls}">${lbl}</span>
+        <button class="tdel" onclick="delTask(${i})">&#215;</button>
+      </div>`;
+    }).join('');
+  }
+  updateStats();
+}
+function addTask(){
+  const inp=document.getElementById('taskInp');
+  const n=inp.value.trim();if(!n)return;
+  const p=document.getElementById('prio').value;
+  S.tasks.unshift({n,p,d:false});inp.value='';save();renderTasks();
+}
+function togTask(i){S.tasks[i].d=!S.tasks[i].d;save();renderTasks();}
+function delTask(i){S.tasks.splice(i,1);save();renderTasks();}
+
+// ── STATS ──
+function updateStats(){
+  document.getElementById('sDone').textContent=S.tasks.filter(t=>t.d).length;
+  document.getElementById('sPend').textContent=S.tasks.filter(t=>!t.d).length;
+  document.getElementById('sStrk').textContent=S.streak;
+  document.getElementById('sHab').textContent=`${S.habits.filter(h=>h.d).length}/${S.habits.length}`;
+}
+
+// ── AI: PLAN ──
+const MOOD_TEXT=['','Struggling / Low energy','Feeling meh','Feeling okay','Feeling good','Glowing / High energy'];
+async function genPlan(){
+  const btn=document.getElementById('genBtn');
+  const box=document.getElementById('planBox');
+  btn.disabled=true;
+  box.innerHTML=`<div class="plan-loading"><div class="petal-spin"></div><div class="spin-txt">Creating your plan...</div></div>`;
+
+  const n=new Date();
+  const pending=S.tasks.filter(t=>!t.d).map(t=>`[${t.p}] ${t.n}`).join('\n')||'(none yet)';
+  const goals=S.goals.join('\n')||'(none set)';
+
+  const prompt=`You are AURA — a warm, empowering Personal AI OS designed for women who are building their dreams.
+
+USER PROFILE:
+- Current mood/energy: ${MOOD_TEXT[S.mood]||'Unknown'}
+- Goals she is working toward:\n${goals}
+- Pending tasks:\n${pending}
+- Current time: ${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}
+
+Create a warm, realistic, energizing day plan for the rest of today. Be specific with time blocks. Acknowledge her mood — if low, suggest protective, manageable blocks. If high, push for ambitious work. 
+
+Format:
+- Line 1: One warm, honest situational assessment sentence (acknowledge her mood)
+- Then 3–6 time blocks: HH:MM — activity (be specific and caring)
+- Final line starting with "INTENTION:" — one empowering sentence for the day
+
+Style: Like a smart best friend who's also your coach. Warm but direct. Never patronizing. Max 230 words.`;
+
+  try{
+    const res=await fetch('/api/ai/plan',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ prompt: prompt })
+    });
+    const data=await res.json();
+    const txt=data.text||'Plan generation failed.';
+    box.innerHTML=`<div class="pc">${parsePlan(txt)}</div>`;
+  }catch(err){
+    box.innerHTML=`<div style="color:var(--rose);font-family:var(--fmon);font-size:11px;padding:10px">Something went wrong: ${esc(err.message)}</div>`;
+  }
+  btn.disabled=false;
+}
+
+function parsePlan(txt){
+  const lines=txt.split('\n').filter(l=>l.trim());
+  return lines.map(line=>{
+    const t=line.trim();
+    const tm=t.match(/^(\d{1,2}:\d{2})\s*[-–—:]\s*(.+)/);
+    if(tm)return`<div class="tblock"><div class="tlbl">${tm[1]}</div><div class="tact">${esc(tm[2])}</div></div>`;
+    if(t.startsWith('INTENTION:')){
+      return`<div class="key-focus"><div class="kf-label">&#10022; Daily Intention</div><div class="kf-text">${esc(t.replace('INTENTION:','').trim())}</div></div>`;
+    }
+    if(t.match(/^#+\s/)||t.match(/^[A-Z][A-Z\s]{3,}:?$/))
+      return`<h3>${esc(t.replace(/^#+\s*/,'').replace(/:$/,''))}</h3>`;
+    if(t.startsWith('- ')||t.startsWith('\u2022 '))
+      return`<ul><li>${esc(t.replace(/^[-\u2022]\s*/,''))}</li></ul>`;
+    return t?`<p>${esc(t)}</p>`:'';
+  }).join('');
+}
+
+// ── AI: REFLECTION ──
+async function genReflect(){
+  const btn=document.getElementById('refBtn');
+  const box=document.getElementById('rbox');
+  btn.disabled=true;box.style.display='block';
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:9px"><div class="petal-spin" style="width:13px;height:13px;border-width:1.5px"></div><span style="font-family:var(--fmon);font-size:9.5px;color:var(--gold)">Reflecting on your day...</span></div>`;
+
+  const done=S.tasks.filter(t=>t.d).map(t=>t.n);
+  const pend=S.tasks.filter(t=>!t.d).map(t=>t.n);
+  const habDone=S.habits.filter(h=>h.d).map(h=>h.n);
+  const habMiss=S.habits.filter(h=>!h.d).map(h=>h.n);
+
+  const prompt=`You are AURA Coach — a warm, empowering end-of-day coach for women building their dreams.
+
+Today's data:
+- Mood: ${MOOD_TEXT[S.mood]||'not set'}
+- Tasks completed: ${done.length?done.join(', '):'none'}
+- Tasks not done: ${pend.length?pend.join(', '):'none'}
+- Rituals done: ${habDone.length?habDone.join(', '):'none'}
+- Rituals missed: ${habMiss.length?habMiss.join(', '):'none'}
+
+Write a genuine end-of-day reflection in 4 parts:
+1. **Real talk**: Honest, compassionate one-sentence assessment of today
+2. **Your win**: Celebrate something — even something small. If nothing, acknowledge the effort.
+3. **One shift**: The one thing to do differently tomorrow (specific and kind)
+4. **Tomorrow starts now**: One warm, motivating sentence for tomorrow
+
+Tone: Like your most supportive, honest friend who won't coddle you but always believes in you. Max 95 words.`;
+
+  try{
+    const res=await fetch('/api/ai/reflect',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ prompt: prompt })
+    });
+    const data=await res.json();
+    const txt=data.text||'Reflection unavailable.';
+    box.innerHTML=`<div style="font-size:12.5px;line-height:1.75;color:var(--dim)">${txt.replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--txt)">$1</strong>')}</div>`;
+  }catch(err){
+    box.innerHTML=`<div style="color:var(--rose);font-size:12px">${esc(err.message)}</div>`;
+  }
+  btn.disabled=false;
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+// ── INIT ──
+renderGoals();renderMood();renderHabits();renderTasks();
+</script>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Personal AI OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06080F;
+  --s1: #0B0E18;
+  --s2: #111620;
+  --s3: #18202E;
+  --s4: #1F2A3C;
+  --cyan: #00E5FF;
+  --cyan-a: rgba(0,229,255,0.12);
+  --cyan-b: rgba(0,229,255,0.25);
+  --amber: #FFB84D;
+  --amber-a: rgba(255,184,77,0.14);
+  --red: #FF4757;
+  --red-a: rgba(255,71,87,0.15);
+  --green: #00E096;
+  --green-a: rgba(0,224,150,0.15);
+  --txt: #CDD9E8;
+  --txt-dim: #7A90AA;
+  --txt-faint: #3E5268;
+  --border: rgba(0,229,255,0.08);
+  --border-h: rgba(0,229,255,0.22);
+  --fdisplay: 'Bebas Neue', cursive;
+  --fhead: 'Syne', sans-serif;
+  --fbody: 'DM Sans', sans-serif;
+  --fmono: 'JetBrains Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:var(--fbody);
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.025) 3px,rgba(0,0,0,0.025) 4px);
+  pointer-events:none;z-index:9999;
+}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:2px}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:56px;
+  background:var(--s1);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.logo{display:flex;align-items:baseline;gap:10px}
+.logo-name{
+  font-family:var(--fdisplay);font-size:28px;letter-spacing:5px;
+  color:var(--cyan);
+  text-shadow:0 0 28px rgba(0,229,255,0.45);
+}
+.logo-tag{
+  font-family:var(--fmono);font-size:9px;letter-spacing:3px;
+  color:var(--txt-faint);text-transform:uppercase;
+}
+.hcenter{display:flex;align-items:center;gap:20px}
+.pill{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 12px;border-radius:20px;
+  background:var(--s2);border:1px solid var(--border);
+  font-family:var(--fmono);font-size:10px;color:var(--txt-dim);
+}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 8px var(--green);
+  animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.clock{font-family:var(--fmono);font-size:20px;letter-spacing:2px}
+.date{font-family:var(--fmono);font-size:10px;color:var(--txt-faint);letter-spacing:.5px}
+
+/* ── LAYOUT ── */
+.layout{
+  display:grid;
+  grid-template-columns:270px 1fr 290px;
+  height:calc(100vh - 56px);
+}
+.col{
+  overflow-y:auto;
+  border-right:1px solid var(--border);
+  padding:20px 18px;
+}
+.col:last-child{border-right:none}
+.col-main{padding:22px 26px}
+
+/* ── SECTION TITLES ── */
+.sec{
+  font-family:var(--fmono);font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--cyan);
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:14px;
+}
+.sec::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── CARDS ── */
+.card{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:14px;margin-bottom:14px;
+  transition:border-color .2s;
+}
+.card:hover{border-color:var(--border-h)}
+.clabel{
+  font-family:var(--fmono);font-size:8.5px;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--txt-faint);margin-bottom:10px;
+}
+
+/* ── GOALS ── */
+.goal-row{
+  display:flex;align-items:flex-start;gap:7px;
+  padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:12.5px;
+}
+.goal-row:last-of-type{border-bottom:none}
+.gbullet{color:var(--cyan);flex-shrink:0;font-size:11px;padding-top:2px}
+.gtext{flex:1;color:var(--txt-dim);line-height:1.5}
+.gremove{
+  background:none;border:none;color:var(--txt-faint);
+  cursor:pointer;font-size:13px;padding:0;line-height:1;
+  transition:color .15s;
+}
+.gremove:hover{color:var(--red)}
+.mini-input{
+  width:100%;background:var(--s3);border:1px solid var(--border);
+  border-radius:5px;padding:7px 9px;
+  color:var(--txt);font-family:var(--fbody);font-size:12.5px;
+  outline:none;transition:border-color .2s;margin-top:8px;
+}
+.mini-input:focus{border-color:var(--cyan)}
+.mini-input::placeholder{color:var(--txt-faint)}
+
+/* ── ENERGY ── */
+.ebars{display:flex;gap:5px;margin-top:8px}
+.ebar{
+  flex:1;height:26px;border-radius:4px;
+  background:var(--s3);border:1px solid var(--border);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fmono);font-size:9px;color:var(--txt-faint);
+  transition:all .15s;
+}
+.ebar.e1{background:rgba(255,71,87,.2);border-color:var(--red);color:var(--red)}
+.ebar.e2{background:rgba(255,184,77,.15);border-color:#D4943D;color:#D4943D}
+.ebar.e3{background:rgba(255,184,77,.2);border-color:var(--amber);color:var(--amber)}
+.ebar.e4{background:rgba(0,224,150,.18);border-color:var(--green);color:var(--green)}
+.ebar.e5{background:rgba(0,224,150,.28);border-color:var(--green);color:var(--green);box-shadow:0 0 10px rgba(0,224,150,.2)}
+.elabel{font-family:var(--fmono);font-size:10px;color:var(--txt-faint);margin-top:7px}
+
+/* ── HABITS ── */
+.hrow{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 0;
+}
+.hname{font-size:12.5px;color:var(--txt-dim)}
+.hcheck{
+  width:20px;height:20px;border-radius:4px;
+  border:1px solid var(--border);background:transparent;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;transition:all .15s;
+}
+.hcheck.on{background:var(--green-a);border-color:var(--green);color:var(--green)}
+
+/* ── MAIN: PLAN ── */
+.plan-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;
+}
+.plan-title{
+  font-family:var(--fhead);font-size:21px;font-weight:800;
+}
+.plan-title span{color:var(--cyan)}
+.btn{
+  padding:8px 18px;border-radius:6px;border:none;
+  cursor:pointer;font-family:var(--fmono);font-size:10px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  transition:all .2s;
+}
+.btn-c{background:var(--cyan);color:#021018;font-weight:600}
+.btn-c:hover{box-shadow:0 0 18px rgba(0,229,255,.35);transform:translateY(-1px)}
+.btn-c:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-s{background:var(--s3);color:var(--txt-dim);border:1px solid var(--border)}
+.btn-s:hover{border-color:var(--border-h);color:var(--txt)}
+.btn-a{background:var(--amber);color:#1A0D00;font-weight:600}
+.btn-a:hover{box-shadow:0 0 18px rgba(255,184,77,.3);transform:translateY(-1px)}
+.btn-a:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+.plan-box{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:18px;
+  min-height:180px;margin-bottom:20px;
+  position:relative;
+}
+.plan-empty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:160px;
+  gap:10px;color:var(--txt-faint);text-align:center;
+}
+.plan-empty .icon{font-size:30px}
+.plan-empty p{font-family:var(--fmono);font-size:10px;letter-spacing:1px}
+.plan-loading{
+  display:flex;align-items:center;gap:12px;
+  padding:20px;justify-content:center;height:160px;
+}
+.spin{
+  width:18px;height:18px;border:2px solid var(--s4);
+  border-top-color:var(--cyan);border-radius:50%;
+  animation:rot .7s linear infinite;
+}
+@keyframes rot{to{transform:rotate(360deg)}}
+.spin-lbl{font-family:var(--fmono);font-size:11px;color:var(--cyan);letter-spacing:1px}
+
+/* Plan content */
+.plan-content p{font-size:13px;color:var(--txt-dim);line-height:1.65;margin-bottom:8px}
+.plan-content h3{
+  font-family:var(--fmono);font-size:9.5px;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--cyan);
+  margin:16px 0 8px;
+}
+.plan-content h3:first-child{margin-top:0}
+.tblock{
+  display:flex;gap:12px;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  align-items:flex-start;
+}
+.tblock:last-child{border-bottom:none}
+.tlbl{
+  font-family:var(--fmono);font-size:10.5px;
+  color:var(--cyan);flex-shrink:0;width:75px;
+}
+.tact{font-size:12.5px;color:var(--txt-dim);line-height:1.55}
+.plan-content ul{list-style:none}
+.plan-content li{
+  font-size:12.5px;color:var(--txt-dim);padding:3px 0;
+  display:flex;align-items:flex-start;gap:7px;line-height:1.5;
+}
+.plan-content li::before{
+  content:'→';color:var(--cyan);
+  font-family:var(--fmono);flex-shrink:0;
+}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* ── TASKS ── */
+.task-row{display:flex;gap:7px;margin-bottom:13px}
+.tinput{
+  flex:1;background:var(--s2);border:1px solid var(--border);
+  border-radius:6px;padding:9px 12px;
+  color:var(--txt);font-family:var(--fbody);font-size:12.5px;
+  outline:none;transition:border-color .2s;
+}
+.tinput:focus{border-color:var(--cyan)}
+.tinput::placeholder{color:var(--txt-faint)}
+.psel{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:6px;padding:9px 8px;
+  color:var(--txt-dim);font-family:var(--fmono);font-size:10px;
+  outline:none;cursor:pointer;
+}
+.tlist{display:flex;flex-direction:column;gap:5px}
+.titem{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:6px;transition:all .15s;
+}
+.titem:hover{border-color:var(--border-h)}
+.titem.done{opacity:.38}
+.tchk{
+  width:17px;height:17px;border-radius:3px;
+  border:1px solid var(--border);
+  cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;transition:all .15s;
+}
+.tchk.on{background:var(--green);border-color:var(--green);color:#021A0D}
+.tname{flex:1;font-size:12.5px;cursor:pointer}
+.titem.done .tname{text-decoration:line-through}
+.pbadge{
+  font-family:var(--fmono);font-size:8px;letter-spacing:1px;
+  padding:2px 6px;border-radius:3px;text-transform:uppercase;flex-shrink:0;
+}
+.ph{background:var(--red-a);color:var(--red);border:1px solid rgba(255,71,87,.25)}
+.pm{background:var(--amber-a);color:var(--amber);border:1px solid rgba(255,184,77,.25)}
+.pl{background:rgba(62,82,104,.2);color:var(--txt-faint);border:1px solid rgba(62,82,104,.35)}
+.tdel{
+  width:18px;height:18px;border:none;background:none;
+  color:var(--txt-faint);cursor:pointer;
+  font-size:13px;opacity:0;transition:opacity .15s,color .15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.titem:hover .tdel{opacity:1}
+.tdel:hover{color:var(--red)}
+
+/* ── RIGHT: STATS ── */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.sbox{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:7px;padding:11px;text-align:center;
+}
+.sval{
+  font-family:var(--fdisplay);font-size:26px;
+  color:var(--cyan);letter-spacing:1px;
+}
+.slbl{
+  font-family:var(--fmono);font-size:8px;letter-spacing:2px;
+  color:var(--txt-faint);text-transform:uppercase;margin-top:2px;
+}
+
+/* ── MEMORY ── */
+.mrow{
+  display:flex;gap:8px;padding:5.5px 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:12px;
+}
+.mrow:last-child{border-bottom:none}
+.mkey{
+  color:var(--amber);font-family:var(--fmono);font-size:9.5px;
+  flex-shrink:0;padding-top:1px;letter-spacing:.5px;
+}
+.mval{color:var(--txt-dim);line-height:1.45}
+
+/* ── REFLECTION ── */
+.rbox{
+  background:var(--s2);border:1px solid rgba(255,184,77,.18);
+  border-radius:8px;padding:13px;
+  font-size:12.5px;line-height:1.65;
+  color:var(--txt-dim);margin-top:11px;
+  display:none;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fadeup .35s ease both}
+.card:nth-child(1){animation-delay:.04s}
+.card:nth-child(2){animation-delay:.09s}
+.card:nth-child(3){animation-delay:.14s}
+.card:nth-child(4){animation-delay:.19s}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span class="logo-name">NEXUS</span>
+    <span class="logo-tag">Personal AI OS &middot; v1.0</span>
+  </div>
+  <div class="hcenter">
+    <div class="pill"><div class="dot"></div>SYSTEM ACTIVE</div>
+    <div>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date">Loading...</div>
+    </div>
+  </div>
+  <div class="pill" style="cursor:pointer" onclick="logout()">&#215; LOGOUT</div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+<!-- ══ LEFT: MISSION BRIEF ══ -->
+<div class="col">
+  <div class="sec">Mission Brief</div>
+
+  <div class="card">
+    <div class="clabel">Active Goals</div>
+    <div id="goalList"></div>
+    <input class="mini-input" id="goalInp" placeholder="Add goal... (Enter)" onkeydown="addGoal(event)">
+  </div>
+
+  <div class="card">
+    <div class="clabel">Energy Level</div>
+    <div class="ebars" id="ebars">
+      <div class="ebar" onclick="setE(1)">1</div>
+      <div class="ebar" onclick="setE(2)">2</div>
+      <div class="ebar" onclick="setE(3)">3</div>
+      <div class="ebar" onclick="setE(4)">4</div>
+      <div class="ebar" onclick="setE(5)">5</div>
+    </div>
+    <div class="elabel" id="elabel">Tap to set energy &rarr;</div>
+  </div>
+
+  <div class="card">
+    <div class="clabel">Daily Habits</div>
+    <div id="habits"></div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="col col-main">
+  <div class="plan-header">
+    <div>
+      <div class="sec" style="margin-bottom:4px">AI Command</div>
+      <div class="plan-title">Daily <span>Plan</span></div>
+    </div>
+    <button class="btn btn-c" id="genBtn" onclick="genPlan()">&#9889; Generate Plan</button>
+  </div>
+
+  <div class="plan-box" id="planBox">
+    <div class="plan-empty">
+      <span class="icon">&#129504;</span>
+      <p>Add goals + tasks &mdash; then generate your AI plan</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec">Task Queue</div>
+
+  <div class="task-row">
+    <input class="tinput" id="taskInp" placeholder="Add a task... (Enter)" onkeydown="if(event.key==='Enter')addTask()">
+    <select class="psel" id="prio">
+      <option value="h">HIGH</option>
+      <option value="m" selected>MED</option>
+      <option value="l">LOW</option>
+    </select>
+    <button class="btn btn-s" onclick="addTask()">Add</button>
+  </div>
+
+  <div class="tlist" id="tlist"></div>
+</div>
+
+<!-- ══ RIGHT ══ -->
+<div class="col">
+  <div class="sec">Today's Stats</div>
+  <div class="sgrid">
+    <div class="sbox"><div class="sval" id="sDone">0</div><div class="slbl">Done</div></div>
+    <div class="sbox"><div class="sval" id="sPend">0</div><div class="slbl">Pending</div></div>
+    <div class="sbox"><div class="sval" id="sStrk">7</div><div class="slbl">Streak</div></div>
+    <div class="sbox"><div class="sval" id="sHab">0</div><div class="slbl">Habits</div></div>
+  </div>
+
+  <div class="sec">Memory Core</div>
+  <div class="card">
+    <div class="clabel">Stored Preferences</div>
+    <div class="mrow"><div class="mkey">PEAK_HRS</div><div class="mval">09:00 &ndash; 13:00</div></div>
+    <div class="mrow"><div class="mkey">FOCUS_STYLE</div><div class="mval">Deep work, 90-min blocks</div></div>
+    <div class="mrow"><div class="mkey">DOMAIN</div><div class="mval">Web dev &middot; Freelance</div></div>
+    <div class="mrow"><div class="mkey">TIMEZONE</div><div class="mval">Tunisia &middot; UTC+1</div></div>
+    <div class="mrow"><div class="mkey">WORK_STYLE</div><div class="mval">Action-first, no fluff</div></div>
+    <div class="mrow"><div class="mkey">STACK</div><div class="mval">HTML/CSS/JS &middot; Node.js</div></div>
+  </div>
+
+  <div class="sec">NEXUS Coach</div>
+  <div class="card">
+    <div class="clabel">End-of-Day Reflection</div>
+    <p style="font-size:12px;color:var(--txt-faint);line-height:1.55;margin-bottom:11px">
+      When done for the day, get AI coaching: what worked, what failed, what to change.
+    </p>
+    <button class="btn btn-a" style="width:100%" id="refBtn" onclick="genReflect()">&#127769; Reflect on My Day</button>
+    <div class="rbox" id="rbox"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ── STATE ──
+const S = {
+  goals: load('nx_g', ['Land first freelance client', 'Ship NEXUS MVP', 'Learn React + Next.js']),
+  tasks: load('nx_t', []),
+  energy: load('nx_e', 0),
+  habits: load('nx_h', [
+    {n:'Morning workout',d:false},
+    {n:'Deep work session',d:false},
+    {n:'No social media AM',d:false},
+    {n:'Read 20 pages',d:false},
+  ]),
+  streak: load('nx_s', 7),
+};
+
+function load(k, def) {
+  try { const v=localStorage.getItem(k); return v?JSON.parse(v):def; } catch(e){ return def; }
+}
+function save() {
+  try {
+    localStorage.setItem('nx_g',JSON.stringify(S.goals));
+    localStorage.setItem('nx_t',JSON.stringify(S.tasks));
+    localStorage.setItem('nx_e',JSON.stringify(S.energy));
+    localStorage.setItem('nx_h',JSON.stringify(S.habits));
+    localStorage.setItem('nx_s',JSON.stringify(S.streak));
+  } catch(e){}
+}
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  window.location.href = '/';
+}
+
+// ── CLOCK ──
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    [n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+  document.getElementById('date').textContent=
+    `${DAYS[n.getDay()]} \u00b7 ${n.getDate()} ${MONS[n.getMonth()]} ${n.getFullYear()}`;
+}
+setInterval(tick,1000); tick();
+
+// ── GOALS ──
+function renderGoals(){
+  document.getElementById('goalList').innerHTML=S.goals.map((g,i)=>`
+    <div class="goal-row">
+      <span class="gbullet">&#9670;</span>
+      <span class="gtext">${esc(g)}</span>
+      <button class="gremove" onclick="rmGoal(${i})">&#215;</button>
+    </div>`).join('');
+}
+function addGoal(e){
+  if(e.key!=='Enter')return;
+  const v=e.target.value.trim();
+  if(!v)return;
+  S.goals.push(v); e.target.value=''; save(); renderGoals();
+}
+function rmGoal(i){ S.goals.splice(i,1); save(); renderGoals(); }
+
+// ── ENERGY ──
+const ELABELS=['','&#9889; Drained','&#9889;&#9889; Low','&#9889;&#9889;&#9889; Moderate','&#9889;&#9889;&#9889;&#9889; High','&#9889;&#9889;&#9889;&#9889;&#9889; PEAK'];
+const ETEXT=['','Drained','Low','Moderate','High','PEAK'];
+function setE(n){ S.energy=n; save(); renderE(); }
+function renderE(){
+  document.querySelectorAll('.ebar').forEach((b,i)=>{
+    b.className='ebar';
+    if(i+1<=S.energy) b.classList.add('e'+(i+1));
+  });
+  document.getElementById('elabel').innerHTML=S.energy?ELABELS[S.energy]:'Tap to set energy &rarr;';
+}
+
+// ── HABITS ──
+function renderHabits(){
+  document.getElementById('habits').innerHTML=S.habits.map((h,i)=>`
+    <div class="hrow">
+      <span class="hname">${esc(h.n)}</span>
+      <div class="hcheck ${h.d?'on':''}" onclick="togHabit(${i})">${h.d?'&#10003;':''}</div>
+    </div>`).join('');
+  updateStats();
+}
+function togHabit(i){ S.habits[i].d=!S.habits[i].d; save(); renderHabits(); }
+
+// ── TASKS ──
+const PMAP={h:['HIGH','ph'],m:['MED','pm'],l:['LOW','pl']};
+function renderTasks(){
+  const el=document.getElementById('tlist');
+  if(!S.tasks.length){
+    el.innerHTML=`<div style="text-align:center;color:var(--txt-faint);font-family:var(--fmono);font-size:10px;padding:18px;letter-spacing:1px">NO TASKS YET</div>`;
+  } else {
+    el.innerHTML=S.tasks.map((t,i)=>{
+      const [lbl,cls]=PMAP[t.p]||PMAP.m;
+      return`<div class="titem ${t.d?'done':''}">
+        <div class="tchk ${t.d?'on':''}" onclick="togTask(${i})">${t.d?'&#10003;':''}</div>
+        <span class="tname" onclick="togTask(${i})">${esc(t.n)}</span>
+        <span class="pbadge ${cls}">${lbl}</span>
+        <button class="tdel" onclick="delTask(${i})">&#215;</button>
+      </div>`;
+    }).join('');
+  }
+  updateStats();
+}
+function addTask(){
+  const inp=document.getElementById('taskInp');
+  const n=inp.value.trim(); if(!n)return;
+  const p=document.getElementById('prio').value;
+  S.tasks.unshift({n,p,d:false}); inp.value=''; save(); renderTasks();
+}
+function togTask(i){ S.tasks[i].d=!S.tasks[i].d; save(); renderTasks(); }
+function delTask(i){ S.tasks.splice(i,1); save(); renderTasks(); }
+
+// ── STATS ──
+function updateStats(){
+  document.getElementById('sDone').textContent=S.tasks.filter(t=>t.d).length;
+  document.getElementById('sPend').textContent=S.tasks.filter(t=>!t.d).length;
+  document.getElementById('sStrk').textContent=S.streak;
+  document.getElementById('sHab').textContent=`${S.habits.filter(h=>h.d).length}/${S.habits.length}`;
+}
+
+// ── UTILS ──
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+// ── AI: GENERATE PLAN ──
+async function genPlan(){
+  const btn=document.getElementById('genBtn');
+  const box=document.getElementById('planBox');
+  btn.disabled=true;
+  box.innerHTML=`<div class="plan-loading"><div class="spin"></div><div class="spin-lbl">NEXUS IS THINKING...</div></div>`;
+
+  const n=new Date();
+  const pending=S.tasks.filter(t=>!t.d).map(t=>`[${t.p.toUpperCase()}] ${t.n}`).join('\n')||'(none)';
+  const goals=S.goals.join('\n')||'(none set)';
+
+  const prompt=`You are NEXUS — a Personal AI Operating System and elite productivity intelligence.
+
+OPERATOR PROFILE:
+- Name: Amen, 20yo CS student in Tunisia
+- Goals:\n${goals}
+- Pending tasks:\n${pending}
+- Current time: ${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}
+- Energy level: ${S.energy}/5 (${ETEXT[S.energy]||'unknown'})
+- Work style: Action-first, no fluff, output-oriented
+
+Generate a focused daily plan for the rest of today. Format:
+- Line 1: One sharp situational assessment sentence
+- Then 3-6 time blocks: HH:MM — activity description (be specific and practical)
+- Final line starting with "KEY FOCUS:" — one sentence
+
+Make it feel like a mission briefing. Ruthless prioritization based on energy level. Max 220 words. No preamble.`;
+
+  try {
+    const res=await fetch('/api/ai/plan',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ prompt: prompt })
+    });
+    const data=await res.json();
+    const txt=data.text||'Plan generation failed.';
+    box.innerHTML=`<div class="plan-content">${parsePlan(txt)}</div>`;
+  } catch(err){
+    box.innerHTML=`<div style="color:var(--red);font-family:var(--fmono);font-size:11px;padding:10px">ERROR: ${esc(err.message)}</div>`;
+  }
+  btn.disabled=false;
+}
+
+function parsePlan(txt){
+  const lines=txt.split('\n').filter(l=>l.trim());
+  return lines.map(line=>{
+    const t=line.trim();
+    const timeMatch=t.match(/^(\d{1,2}:\d{2})\s*[-–—:]\s*(.+)/);
+    if(timeMatch){
+      return`<div class="tblock"><div class="tlbl">${timeMatch[1]}</div><div class="tact">${esc(timeMatch[2])}</div></div>`;
+    }
+    if(t.startsWith('KEY FOCUS:')){
+      return`<p style="margin-top:14px;padding:10px;background:var(--cyan-a);border-left:2px solid var(--cyan);border-radius:4px;color:var(--txt)"><span style="color:var(--cyan);font-family:var(--fmono);font-size:9.5px;letter-spacing:1.5px">KEY FOCUS</span><br>${esc(t.replace('KEY FOCUS:','').trim())}</p>`;
+    }
+    if(t.match(/^#+\s/) || t.match(/^[A-Z][A-Z\s]{3,}:?$/)){
+      return`<h3>${esc(t.replace(/^#+\s*/,'').replace(/:$/,''))}</h3>`;
+    }
+    if(t.startsWith('- ')||t.startsWith('\u2022 ')){
+      return`<ul><li>${esc(t.replace(/^[-\u2022]\s*/,''))}</li></ul>`;
+    }
+    return t?`<p>${esc(t)}</p>`:'';
+  }).join('');
+}
+
+// ── AI: REFLECTION ──
+async function genReflect(){
+  const btn=document.getElementById('refBtn');
+  const box=document.getElementById('rbox');
+  btn.disabled=true;
+  box.style.display='block';
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:9px"><div class="spin" style="width:13px;height:13px;border-width:1.5px"></div><span style="font-family:var(--fmono);font-size:10px;color:var(--amber)">ANALYZING YOUR DAY...</span></div>`;
+
+  const done=S.tasks.filter(t=>t.d).map(t=>t.n);
+  const pend=S.tasks.filter(t=>!t.d).map(t=>t.n);
+  const habDone=S.habits.filter(h=>h.d).map(h=>h.n);
+  const habMiss=S.habits.filter(h=>!h.d).map(h=>h.n);
+
+  const prompt=`You are the NEXUS Coach — a direct, no-sugarcoating personal performance coach.
+
+Today's data for Amen:
+- Energy level: ${S.energy}/5 (${ETEXT[S.energy]||'not set'})
+- Tasks completed: ${done.length?done.join(', '):'none'}
+- Tasks not done: ${pend.length?pend.join(', '):'none'}  
+- Habits completed: ${habDone.length?habDone.join(', '):'none'}
+- Habits missed: ${habMiss.length?habMiss.join(', '):'none'}
+
+Write a sharp end-of-day coaching message in exactly 4 parts:
+1. **Assessment**: One honest sentence about today's execution (no softening)
+2. **Win**: Biggest positive (if nothing, say so directly)
+3. **Fix**: The ONE thing to change tomorrow — be specific
+4. **Close**: One short sentence, forward-looking energy
+
+Tone: Like a mentor who respects you enough to tell the truth. Max 90 words total.`;
+
+  try {
+    const res=await fetch('/api/ai/reflect',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ prompt: prompt })
+    });
+    const data=await res.json();
+    const txt=data.text||'Reflection unavailable.';
+    box.innerHTML=`<div style="font-size:12.5px;line-height:1.7;color:var(--txt-dim)">${txt.replace(/\n/g,'<br>').replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--txt)">$1</strong>')}</div>`;
+  } catch(err){
+    box.innerHTML=`<div style="color:var(--red);font-size:12px">${esc(err.message)}</div>`;
+  }
+  btn.disabled=false;
+}
+
+// ── INIT ──
+renderGoals();
+renderE();
+renderHabits();
+renderTasks();
+</script>
+</body>
+</html>
